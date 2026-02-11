@@ -1,13 +1,14 @@
 import { useMemo, useState } from "react";
+import { Routes, Route } from "react-router-dom";
 
 import Header from "./components/Header.jsx";
-import Homepage from "./components/Homepage.jsx";
-import Introduction from "./components/Introduction.jsx";
-import Card from "./components/Card.jsx";
-import Section from "./components/Section.jsx";
 import ModeToggle from "./components/ModeToggle.jsx";
-import AddProfileForm from "./components/AddProfileForm.jsx";
-import ApiProfilesSection from "./components/ApiProfilesSection.jsx";
+
+import HomePage from "./pages/HomePage.jsx";
+import AddProfilePage from "./pages/AddProfilePage.jsx";
+import AboutPage from "./pages/AboutPage.jsx";
+import OtherProfilesPage from "./pages/OtherProfilesPage.jsx";
+import NotFoundPage from "./pages/NotFoundPage.jsx";
 
 import "./App.css";
 
@@ -15,10 +16,8 @@ import henryPhoto from "./assets/henry.jpeg";
 import dogsPhoto from "./assets/dogs.jpeg";
 
 export default function App() {
-  // ✅ mode FIRST
   const [mode, setMode] = useState("light");
 
-  // ✅ cards state (so Add Profile can add new cards)
   const [cards, setCards] = useState([
     {
       id: "henry",
@@ -54,7 +53,6 @@ export default function App() {
     setSelectedId(null);
   }
 
-  // ✅ called when AddProfileForm submits successfully
   function handleAddCard(newCard) {
     setCards((prev) => [newCard, ...prev]);
     setSelectedId(null);
@@ -85,62 +83,37 @@ export default function App() {
       <ModeToggle mode={mode} setMode={setMode} />
       <Header mode={mode} />
 
-      <main className="content">
-        <Homepage mode={mode} />
-        <Introduction />
+      {/* ✅ React Router navigation (no <a> tags) */}
+     
 
-        {/* ✅ Lab 8: fetched data section */}
-        <Section id="api-profiles" title="API Profiles (Lab 8)">
-          <ApiProfilesSection mode={mode} />
-        </Section>
+      <Routes>
+        <Route
+          path="/"
+          element={
+            <HomePage
+              mode={mode}
+              cards={cards}
+              titleOptions={titleOptions}
+              visibleCards={visibleCards}
+              filterTitle={filterTitle}
+              setFilterTitle={setFilterTitle}
+              searchText={searchText}
+              setSearchText={setSearchText}
+              handleReset={handleReset}
+              selectedId={selectedId}
+              spinningId={spinningId}
+              handleCardClick={handleCardClick}
+            />
+          }
+        />
 
-        {/* ✅ Lab 7: Add Profile adds into the SAME cards list */}
-        <Section id="add-profile" title="Add Profile">
-          <AddProfileForm onAddCard={handleAddCard} />
-        </Section>
+        <Route path="/add" element={<AddProfilePage onAddCard={handleAddCard} />} />
+        <Route path="/other" element={<OtherProfilesPage mode={mode} />} />
+        <Route path="/about" element={<AboutPage />} />
 
-        {/* Existing Cards */}
-        <Section id="cards" title="Cards">
-          <div className="controls">
-            <label className="control">
-              Filter
-              <select
-                value={filterTitle}
-                onChange={(e) => setFilterTitle(e.target.value)}
-              >
-                {titleOptions.map((opt) => (
-                  <option key={opt} value={opt}>
-                    {opt}
-                  </option>
-                ))}
-              </select>
-            </label>
-
-            <label className="control">
-              Search
-              <input
-                value={searchText}
-                onChange={(e) => setSearchText(e.target.value)}
-              />
-            </label>
-
-            <button onClick={handleReset}>Reset</button>
-          </div>
-
-          <div className="cardGrid">
-            {visibleCards.map((card) => (
-              <Card
-                key={card.id}
-                {...card}
-                isSelected={selectedId === card.id}
-                isSpinning={spinningId === card.id}
-                onClick={() => handleCardClick(card.id)}
-                mode={mode}
-              />
-            ))}
-          </div>
-        </Section>
-      </main>
+        {/* ✅ Catch-all Not Found */}
+        <Route path="*" element={<NotFoundPage />} />
+      </Routes>
     </div>
   );
 }
