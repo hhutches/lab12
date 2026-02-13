@@ -1,10 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import Card from "./Card.jsx";
 
 const TITLES_URL = "https://web.ics.purdue.edu/~zong6/profile-app/get-titles.php";
 const ALL_DATA_URL = "https://web.ics.purdue.edu/~zong6/profile-app/fetch-data.php";
-
-// https://web.ics.purdue.edu/~zong6/profile-app/fetch-data-with-filter.php?title=${title}&name=${search}&page=${page}&limit=10
 const FILTER_URL =
   "https://web.ics.purdue.edu/~zong6/profile-app/fetch-data-with-filter.php";
 
@@ -21,24 +20,25 @@ export default function ApiProfilesSection({ mode }) {
   const [loadingProfiles, setLoadingProfiles] = useState(false);
   const [error, setError] = useState("");
 
-  // ✅ Fetch titles for the dropdown (rendered with fetched data)
+  // Fetch titles for dropdown
   useEffect(() => {
     let ignore = false;
 
     async function loadTitles() {
       setLoadingTitles(true);
       setError("");
+
       try {
         const res = await fetch(TITLES_URL);
         if (!res.ok) throw new Error("Failed to load titles");
 
         const data = await res.json();
 
-        // Handle common shapes:
-        // 1) ["Developer", "Student", ...]
-        // 2) [{title:"Developer"}, {title:"Student"}]
+        // Handles: ["Developer", ...] OR [{title:"Developer"}, ...]
         const extracted = Array.isArray(data)
-          ? data.map((t) => (typeof t === "string" ? t : t?.title)).filter(Boolean)
+          ? data
+              .map((t) => (typeof t === "string" ? t : t?.title))
+              .filter(Boolean)
           : [];
 
         const unique = Array.from(new Set(extracted));
@@ -56,7 +56,12 @@ export default function ApiProfilesSection({ mode }) {
     };
   }, []);
 
-  // ✅ Fetch profiles whenever filters change (useEffect side effect)
+  // Reset page when filter/search changes
+  useEffect(() => {
+    setPage(1);
+  }, [filterTitle, searchText]);
+
+  // Fetch profiles whenever filters/page changes
   useEffect(() => {
     let ignore = false;
 
@@ -82,11 +87,8 @@ export default function ApiProfilesSection({ mode }) {
 
         const res = await fetch(url);
         if (!res.ok) throw new Error("Failed to load profiles");
-        const data = await res.json();
 
-        // Handle common shapes:
-        // 1) array of profiles
-        // 2) { data: [...] }
+        const data = await res.json();
         const list = Array.isArray(data) ? data : Array.isArray(data?.data) ? data.data : [];
 
         if (!ignore) setProfiles(list);
@@ -103,25 +105,23 @@ export default function ApiProfilesSection({ mode }) {
     };
   }, [filterTitle, searchText, page]);
 
-  // Reset page when filter/search changes
-  useEffect(() => {
-    setPage(1);
-  }, [filterTitle, searchText]);
-
-  // ✅ Map API profiles into your existing Card props
+  // Convert profiles -> card props
   const cardsFromApi = useMemo(() => {
     return profiles.map((p, idx) => {
+      const id = p?.id ?? p?.profile_id ?? p?.ID ?? String(idx);
+
       const name = p?.name ?? "Unknown";
       const title = p?.title ?? "No Title";
       const email = p?.email ?? "";
       const bio = p?.bio ?? "";
-      const image = p?.image ?? p?.image_url ?? p?.photo ?? ""; // try common keys
+      const image =
+        p?.image ?? p?.image_url ?? p?.photo ?? p?.img ?? "";
 
       return {
-        id: p?.id ?? `${name}-${idx}`,
+        id,
         title: name,
         description: `${title}${email ? ` • ${email}` : ""}${bio ? `\n\n${bio}` : ""}`,
-        image: image || "", // Card may still render even if empty, depends on your Card.jsx
+        image: image || "",
       };
     });
   }, [profiles]);
@@ -158,10 +158,7 @@ export default function ApiProfilesSection({ mode }) {
             Prev
           </button>
           <span style={{ padding: "0 10px" }}>Page {page}</span>
-          <button
-            onClick={() => setPage((p) => p + 1)}
-            disabled={profiles.length < limit}
-          >
+          <button onClick={() => setPage((p) => p + 1)} disabled={profiles.length < limit}>
             Next
           </button>
         </div>
@@ -174,15 +171,19 @@ export default function ApiProfilesSection({ mode }) {
       ) : (
         <div className="cardGrid">
           {cardsFromApi.map((card) => (
-            <Card
+            <Link
               key={card.id}
-              {...card}
-              // For API cards, no spin/select needed (optional)
-              isSelected={false}
-              isSpinning={false}
-              onClick={() => {}}
-              mode={mode}
-            />
+              to={`/profiles/${card.id}`}
+              style={{ textDecoration: "none", color: "inherit" }}
+            >
+              <Card
+                {...card}
+                isSelected={false}
+                isSpinning={false}
+                onClick={() => {}}
+                mode={mode}
+              />
+            </Link>
           ))}
         </div>
       )}

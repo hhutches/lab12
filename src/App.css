@@ -1201,3 +1201,36 @@ select {
     flex-wrap: wrap;
   }
 }
+
+.profileDetail__grid {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+.profileDetail__img {
+  width: 100%;
+  height: 260px;
+  object-fit: cover;
+  border-radius: 16px;
+  border: 1px solid rgba(0,0,0,0.12);
+}
+
+.profileDetail__img--empty {
+  display: grid;
+  place-items: center;
+  color: rgba(0,0,0,0.6);
+}
+.page--dark .profileDetail__img {
+  border-color: rgba(255,255,255,0.16);
+}
+.page--dark .profileDetail__img--empty {
+  color: rgba(255,255,255,0.7);
+}
+
+@media (max-width: 760px) {
+  .profileDetail__grid {
+    grid-template-columns: 1fr;
+  }
+}

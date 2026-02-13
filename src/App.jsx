@@ -10,6 +10,9 @@ import AboutPage from "./pages/AboutPage.jsx";
 import OtherProfilesPage from "./pages/OtherProfilesPage.jsx";
 import NotFoundPage from "./pages/NotFoundPage.jsx";
 
+import ProfileLayout from "./pages/ProfileLayout.jsx";
+import ProfileDetailPage from "./pages/ProfileDetailPage.jsx";
+
 import "./App.css";
 
 import henryPhoto from "./assets/henry.jpeg";
@@ -87,6 +90,9 @@ export default function App() {
      
 
       <Routes>
+        <Route path="/profiles" element={<ProfileLayout />}>
+         <Route path=":id" element={<ProfileDetailPage />} />
+          </Route>
         <Route
           path="/"
           element={

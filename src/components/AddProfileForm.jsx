@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 const initialValues = {
   name: "",
@@ -9,6 +10,8 @@ const initialValues = {
 };
 
 export default function AddProfileForm({ onAddCard }) {
+  const navigate = useNavigate();
+
   const [values, setValues] = useState(initialValues);
   const [touched, setTouched] = useState({});
   const [submitted, setSubmitted] = useState(false);
@@ -21,26 +24,21 @@ export default function AddProfileForm({ onAddCard }) {
   function validate(v) {
     const errors = {};
 
-    // Name
     if (!v.name.trim()) errors.name = "Name is required.";
     else if (v.name.trim().length < 2) errors.name = "Name must be at least 2 characters.";
 
-    // Email
     if (!v.email.trim()) errors.email = "Email is required.";
     else {
       const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email.trim());
       if (!emailOk) errors.email = "Please enter a valid email (example@domain.com).";
     }
 
-    // Title
     if (!v.title.trim()) errors.title = "Title is required.";
     else if (v.title.trim().length < 2) errors.title = "Title must be at least 2 characters.";
 
-    // Bio
     if (!v.bio.trim()) errors.bio = "Bio is required.";
     else if (v.bio.trim().length < 10) errors.bio = "Bio must be at least 10 characters.";
 
-    // Image
     if (!v.imageFile) {
       errors.imageFile = "Please choose an image file.";
     } else {
@@ -48,7 +46,7 @@ export default function AddProfileForm({ onAddCard }) {
       if (!allowed.includes(v.imageFile.type)) {
         errors.imageFile = "Image must be JPG, PNG, WEBP, or GIF.";
       } else {
-        const maxBytes = 2 * 1024 * 1024; // 2MB
+        const maxBytes = 2 * 1024 * 1024;
         if (v.imageFile.size > maxBytes) errors.imageFile = "Image must be under 2MB.";
       }
     }
@@ -71,7 +69,6 @@ export default function AddProfileForm({ onAddCard }) {
   function handleSubmit(e) {
     e.preventDefault();
 
-    // mark everything touched so errors show
     setTouched({
       name: true,
       email: true,
@@ -85,15 +82,11 @@ export default function AddProfileForm({ onAddCard }) {
       return;
     }
 
-    // Create an image URL for the card
     const imageUrl = URL.createObjectURL(values.imageFile);
 
-    // ✅ Make a "Card" object that matches your existing Card component props
     const card = {
       id: crypto.randomUUID(),
-      // Choose what you want as the card title:
-      // title: values.title.trim(), // (option A: filter by job title)
-      title: values.name.trim(), // (option B: filter by person name)
+      title: values.name.trim(),
       description: `${values.title.trim()} • ${values.email.trim()}\n\n${values.bio.trim()}`,
       image: imageUrl,
     };
@@ -103,12 +96,13 @@ export default function AddProfileForm({ onAddCard }) {
     setSubmitted(true);
     setValues(initialValues);
     setTouched({});
+
+    // ✅ redirect to homepage after success
+    navigate("/");
   }
 
   return (
     <section className="addProfile">
-     
-
       {submitted && (
         <div className="formMessage formMessage--success" role="status">
           ✅ Profile submitted successfully!
