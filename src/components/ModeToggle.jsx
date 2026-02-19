@@ -1,4 +1,7 @@
-export default function ModeToggle({ mode, setMode }) {
+import { useMode } from "../context/ModeContext.jsx";
+
+export default function ModeToggle() {
+  const { mode, setMode } = useMode();
   const isDark = mode === "dark";
 
   return (

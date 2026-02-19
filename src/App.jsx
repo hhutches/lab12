@@ -15,27 +15,15 @@ import ProfileDetailPage from "./pages/ProfileDetailPage.jsx";
 
 import "./App.css";
 
-import henryPhoto from "./assets/henry.jpeg";
-import dogsPhoto from "./assets/dogs.jpeg";
+import { useMode } from "./context/ModeContext.jsx";
+import { useProfiles } from "./context/ProfilesContext.jsx";
 
 export default function App() {
-  const [mode, setMode] = useState("light");
+  // ✅ global state via Context
+  const { mode, setMode } = useMode();
+  const { cards, addCard } = useProfiles();
 
-  const [cards, setCards] = useState([
-    {
-      id: "henry",
-      title: "Me",
-      description: "A photo of me for my Lab 3 About Me site.",
-      image: henryPhoto,
-    },
-    {
-      id: "dogs",
-      title: "My Dogs",
-      description: "A photo of my dogs.",
-      image: dogsPhoto,
-    },
-  ]);
-
+  // ✅ local UI state (page-specific)
   const [spinningId, setSpinningId] = useState(null);
   const [selectedId, setSelectedId] = useState(null);
 
@@ -57,7 +45,7 @@ export default function App() {
   }
 
   function handleAddCard(newCard) {
-    setCards((prev) => [newCard, ...prev]);
+    addCard(newCard);
     setSelectedId(null);
   }
 
@@ -83,16 +71,15 @@ export default function App() {
 
   return (
     <div className={`page ${mode === "dark" ? "page--dark" : "page--light"}`}>
-      <ModeToggle mode={mode} setMode={setMode} />
+      <ModeToggle />
       <Header mode={mode} />
 
-      {/* ✅ React Router navigation (no <a> tags) */}
-     
-
       <Routes>
+        {/* Nested dynamic profile details */}
         <Route path="/profiles" element={<ProfileLayout />}>
-         <Route path=":id" element={<ProfileDetailPage />} />
-          </Route>
+          <Route path=":id" element={<ProfileDetailPage />} />
+        </Route>
+
         <Route
           path="/"
           element={
@@ -117,7 +104,6 @@ export default function App() {
         <Route path="/other" element={<OtherProfilesPage mode={mode} />} />
         <Route path="/about" element={<AboutPage />} />
 
-        {/* ✅ Catch-all Not Found */}
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </div>
