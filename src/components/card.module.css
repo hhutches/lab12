@@ -61,3 +61,12 @@
   opacity: 0.9;
   font-size: 0.95rem;
 }
+
+.narrow .img {
+  height: 160px;
+}
+
+.narrow .desc {
+  font-size: 0.95rem;
+  line-height: 1.25rem;
+}
